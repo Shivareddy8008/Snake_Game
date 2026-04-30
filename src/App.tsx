@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { SnakeGame } from './components/SnakeGame';
 import { MusicPlayer } from './components/MusicPlayer';
 import { Track } from './types';
 import { motion } from 'motion/react';
-import { Music, Gamepad2, Headphones } from 'lucide-react';
+import { Music, Upload, Plus } from 'lucide-react';
 
 const DUMMY_TRACKS: Track[] = [
   {
@@ -33,8 +33,29 @@ const DUMMY_TRACKS: Track[] = [
 ];
 
 export default function App() {
+  const [tracks, setTracks] = useState<Track[]>(DUMMY_TRACKS);
   const [currentTrack, setCurrentTrack] = useState<Track>(DUMMY_TRACKS[0]);
   const [score, setScore] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const colors = ['#00f3ff', '#bc13fe', '#ff0055', '#39ff14', '#ffff33'];
+      const randomColor = colors[Math.floor(Math.random() * colors.length)];
+      
+      const newTrack: Track = {
+        id: Math.random().toString(36).substr(2, 9),
+        title: file.name.replace(/\.[^/.]+$/, ""),
+        artist: "LOCAL_USER",
+        coverUrl: `https://picsum.photos/seed/${file.name}/400/400`,
+        audioUrl: URL.createObjectURL(file),
+        accentColor: randomColor,
+      };
+
+      setTracks(prev => [...prev, newTrack]);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#020617] text-white overflow-hidden flex flex-col p-6 gap-6 relative font-sans">
@@ -73,9 +94,26 @@ export default function App() {
       <div className="relative z-10 flex-1 flex gap-6 overflow-hidden">
         {/* Left Sidebar - Track List Insight */}
         <aside className="w-[280px] glass rounded-3xl p-6 hidden lg:flex flex-col gap-6">
-          <h2 className="text-xs font-bold text-white/40 uppercase tracking-widest">Active Resonance</h2>
-          <div className="space-y-4">
-            {DUMMY_TRACKS.map(track => (
+          <div className="flex justify-between items-center">
+            <h2 className="text-xs font-bold text-white/40 uppercase tracking-widest">Active Resonance</h2>
+            <button 
+              onClick={() => fileInputRef.current?.click()}
+              className="p-1 hover:bg-white/10 rounded-lg transition-colors group"
+              title="Upload Track"
+            >
+              <Plus className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
+            </button>
+            <input 
+              type="file" 
+              ref={fileInputRef} 
+              onChange={handleFileUpload} 
+              accept="audio/*" 
+              className="hidden" 
+            />
+          </div>
+          
+          <div className="flex-1 overflow-y-auto space-y-4 pr-2 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+            {tracks.map(track => (
               <div 
                 key={track.id}
                 className={`flex items-center gap-4 group cursor-pointer transition-all ${currentTrack.id === track.id ? 'opacity-100' : 'opacity-40 hover:opacity-100'}`}
@@ -86,17 +124,19 @@ export default function App() {
                 >
                   {track.title.substring(0, 2).toUpperCase()}
                 </div>
-                <div>
-                  <p className={`text-sm font-medium ${currentTrack.id === track.id ? 'text-cyan-400' : 'text-white'}`}>
+                <div className="min-w-0">
+                  <p className={`text-sm font-medium truncate ${currentTrack.id === track.id ? 'text-cyan-400' : 'text-white'}`}>
                     {track.title}
                   </p>
-                  <p className="text-[11px] text-white/40 uppercase tracking-wider">{track.artist}</p>
+                  <p className="text-[11px] text-white/40 uppercase tracking-wider truncate">{track.artist}</p>
                 </div>
               </div>
             ))}
           </div>
-          <div className="mt-auto p-4 bg-white/5 rounded-xl border border-white/5 text-[11px] text-white/50 leading-relaxed italic">
-            "The serpent glides where the frequency resonates. Control with WASD or Arrow Keys."
+
+          <div className="mt-auto p-4 bg-white/5 rounded-xl border border-white/5 text-[11px] text-white/50 leading-relaxed italic flex items-center gap-3">
+            <Upload className="w-4 h-4 text-cyan-400/50 flex-shrink-0" />
+            <span>Drop your frequencies here. WASD to navigate.</span>
           </div>
         </aside>
 
@@ -166,7 +206,7 @@ export default function App() {
       {/* Bottom Bar - Music & Global Controls */}
       <footer className="h-28 glass rounded-3xl px-8 flex items-center justify-between border-t border-white/10 relative z-10">
         <MusicPlayer 
-          tracks={DUMMY_TRACKS} 
+          tracks={tracks} 
           onTrackChange={setCurrentTrack} 
         />
       </footer>
