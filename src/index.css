@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-[#020617] text-white antialiased selection:bg-cyan-500/30;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/[0.03] backdrop-blur-xl border border-white/10;
+  }
+  
+  .neon-cyan {
+    @apply text-cyan-400;
+    text-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+  }
+  
+  .neon-pink {
+    @apply text-pink-400;
+    text-shadow: 0 0 10px rgba(244, 114, 182, 0.5);
+  }
+  
+  .neon-border-cyan {
+    @apply border-cyan-400/40;
+    box-shadow: 0 0 15px rgba(34, 211, 238, 0.2);
+  }
+}
